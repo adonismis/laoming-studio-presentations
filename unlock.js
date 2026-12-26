@@ -4,9 +4,14 @@ const form = document.querySelector("form");
 const password = document.querySelector("#password");
 const button = form.querySelector("button");
 const status = document.querySelector("#status");
-const shareKey = new URLSearchParams(location.hash.slice(1)).get("key");
+const readShareKey = () => new URLSearchParams(location.hash.slice(1)).get("key");
 
-if (/^[A-Za-z0-9_-]{43}$/.test(shareKey)) {
+function updateUnlockForm() {
+  form.hidden = true;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(readShareKey())) {
+    status.textContent = "請使用完整的簡報分享連結。";
+    return;
+  }
   if (globalThis.crypto?.subtle) {
     form.hidden = false;
     status.textContent = "";
@@ -14,10 +19,13 @@ if (/^[A-Za-z0-9_-]{43}$/.test(shareKey)) {
     status.textContent = "請使用支援加密的瀏覽器，並以 HTTPS 開啟簡報。";
   }
 }
+updateUnlockForm();
+window.addEventListener("hashchange", updateUnlockForm);
 
 let payload;
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const shareKey = readShareKey();
   button.disabled = true;
   status.textContent = "正在解鎖簡報…";
 
